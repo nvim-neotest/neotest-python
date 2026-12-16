@@ -228,6 +228,17 @@ class NeotestDebugpyPlugin:
             # Do nothing if not running with a DAP debugger,
             # e.g. neotest was invoked with {strategy = dap}
             return
+
+        # The fallback on Python 3.12+ with sys.monitoring doesn't stop at the correct error.
+        # debugpy 1.8.22 added trigger_exception_handler for this.
+        try:
+            from debugpy import trigger_exception_handler
+        except ImportError:
+            pass
+        else:
+            trigger_exception_handler(excinfo)
+            return
+
         thread = threading.current_thread()
         additional_info = py_db.set_additional_thread_info(thread)
         additional_info.is_tracing += 1
